@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Чат с {{ with_user }} — AVcrm</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/chat.css') }}">
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">
+            <a href="{{ url_for('chat.chat_list') }}">← Назад</a>
+            <h3>Чат с {{ with_user }}</h3>
+            <span class="status online">● онлайн</span>
+        </div>
+        <div id="messages" class="messages-area">
+            <div class="system-message">Загрузка истории...</div>
+        </div>
+        <form id="chat-form" class="chat-form">
+            <input type="hidden" id="conversation-id" value="{{ conversation_id }}">
+            <textarea id="message-input" placeholder="Напишите сообщение..." rows="2" required></textarea>
+            <button type="submit">➤</button>
+        </form>
+    </div>
+    <script src="{{ url_for('static', filename='js/chat.js') }}"></script>
+    <script>
+        window.CHAT_CONFIG = {
+            conversationId: "{{ conversation_id }}",
+            currentUser: "{{ current_user }}",
+            pollInterval: 3000
+        };
+    </script>
+</body>
+</html>

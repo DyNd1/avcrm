@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AVcrm — Вход</title>
+    <style>
+        body { font-family: system-ui, -apple-system, sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%); }
+        .card { background: #fff; padding: 2.5rem; border-radius: 16px; box-shadow: 0 20px 60px rgba(0,0,0,0.08); width: 100%; max-width: 420px; }
+        .logo { text-align: center; margin-bottom: 2rem; }
+        .logo h1 { margin: 0; font-size: 2rem; font-weight: 800; color: #1e293b; letter-spacing: -0.5px; }
+        .step { display: none; }
+        .step.active { display: block; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        label { font-weight: 500; color: #475569; font-size: 0.9rem; }
+        input { width: 100%; padding: 0.9rem; margin: 0.5rem 0 1rem; border: 2px solid #e2e8f0; border-radius: 10px; font-size: 1rem; box-sizing: border-box; transition: border-color 0.2s; }
+        input:focus { outline: none; border-color: #2563eb; }
+        button { width: 100%; padding: 0.9rem; background: #2563eb; color: white; border: none; border-radius: 10px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+        button:hover { background: #1d4ed8; }
+        .link { display: block; text-align: center; margin-top: 1rem; color: #64748b; text-decoration: none; font-size: 0.9rem; }
+        .link:hover { color: #2563eb; }
+        .flash { padding: 0.75rem; border-radius: 8px; margin-bottom: 1rem; font-size: 0.9rem; }
+        .error { background: #fee2e2; color: #b91c1c; }
+        .success { background: #dcfce7; color: #15803d; }
+        .back-btn { background: none; border: none; color: #64748b; cursor: pointer; font-size: 0.9rem; padding: 0; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.25rem; }
+        .back-btn:hover { color: #1e293b; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="logo"><h1><span style="color:#2563eb;">AV</span>crm</h1></div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- ШАГ 1: Ввод email -->
+        <form method="POST" id="step-email" class="step {% if step == 'email' or not step %}active{% endif %}">
+            <label>📧 Рабочая почта</label>
+            <input type="email" name="email" value="{{ email or '' }}" placeholder="name@company.ru" required autocomplete="email">
+            <button type="submit">Продолжить</button>
+            <a href="{{ url_for('auth.forgot_password') }}" class="link">Забыли пароль?</a>
+        </form>
+
+        <!-- ШАГ 2: Ввод пароля -->
+        <form method="POST" id="step-password" class="step {% if step == 'password' %}active{% endif %}">
+            <button type="button" class="back-btn" onclick="document.getElementById('step-password').classList.remove('active'); document.getElementById('step-email').classList.add('active');">← Назад</button>
+            
+            <input type="hidden" name="email" value="{{ email }}">
+            
+            <label>🔐 Пароль для <strong>{{ email }}</strong></label>
+            <input type="password" name="password" placeholder="••••••••" required autocomplete="current-password">
+            <button type="submit">Войти</button>
+            <a href="{{ url_for('auth.forgot_password') }}" class="link">Забыли пароль?</a>
+        </form>
+    </div>
+</body>
+</html>

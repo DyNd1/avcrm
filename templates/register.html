@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AVcrm — Регистрация</title>
+    <style>
+        body { font-family: system-ui, -apple-system, sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .card { background: #fff; padding: 2.5rem; border-radius: 16px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); width: 100%; max-width: 480px; }
+        .logo { text-align: center; margin-bottom: 2rem; }
+        .logo h1 { margin: 0; font-size: 1.8rem; background: linear-gradient(135deg, #667eea, #764ba2); -background-clip: text; -webkit-text-fill-color: transparent; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        input { width: 100%; padding: 0.9rem; margin: 0.5rem 0 1rem; border: 2px solid #e2e8f0; border-radius: 10px; font-size: 1rem; box-sizing: border-box; }
+        input:focus { outline: none; border-color: #667eea; }
+        button { width: 100%; padding: 0.9rem; background: linear-gradient(135deg, #667eea, #764ba2); color: white; border: none; border-radius: 10px; font-size: 1rem; font-weight: 600; cursor: pointer; }
+        .link { display: block; text-align: center; margin-top: 1.5rem; color: #64748b; text-decoration: none; }
+        .error { background: #fee2e2; color: #b91c1c; padding: 0.75rem; border-radius: 8px; margin-bottom: 1rem; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="logo"><h1>AV<span style="-webkit-text-fill-color:#1e293b">crm</span></h1></div>
+        <h2 style="text-align:center;margin:0 0 1.5rem">Создать аккаунт сотрудника</h2>
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}{% for category, message in messages %}<div class="error">{{ message }}</div>{% endfor %}{% endif %}
+        {% endwith %}
+
+        <form method="POST">
+            <input type="hidden" name="email" value="{{ email }}">
+            <div class="grid">
+                <div><label>Имя *</label><input type="text" name="first_name" required></div>
+                <div><label>Фамилия *</label><input type="text" name="last_name" required></div>
+            </div>
+            <label>📧 Почта (неизменяемая)</label>
+            <input type="email" value="{{ email }}" disabled style="background:#f8fafc; cursor: not-allowed;">
+            <label>📱 Телефон</label>
+            <input type="tel" name="phone" placeholder="+7 (999) 123-45-67">
+            <label>🔐 Пароль *</label>
+            <input type="password" name="password" minlength="6" required>
+            <label>🔁 Подтвердите пароль *</label>
+            <input type="password" name="confirm_password" required>
+            <button type="submit">Зарегистрироваться</button>
+        </form>
+        <a href="{{ url_for('auth.login') }}" class="link">← Уже есть аккаунт? Войти</a>
+    </div>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AVcrm - Аналитика</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <style>
+        /* 🔹 Фикс высоты для графиков */
+        .chart-box canvas { 
+            width: 100% !important; 
+            height: 280px !important; 
+            max-height: 280px;
+        }
+        @media (max-width: 768px) {
+            .chart-box canvas { height: 220px !important; }
+            .charts-row { grid-template-columns: 1fr !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="glass-nav">
+        <h1 class="logo">AV<span>crm</span></h1>
+        <nav>
+            <a href="/dashboard" class="active">📊 Главная</a>
+            <a href="/chat/">💬 Чаты</a>
+            <a href="/deals/">💼 Воронка</a>
+            <a href="/clients/">👥 Клиенты</a>
+            <a href="/tasks/">📅 Задачи</a>
+            <a href="/reports/">📊 Отчёты</a> 
+        </nav>
+        <div class="user-pill">
+            <span>{{ email }}</span>
+            <a href="/logout">Выйти</a>
+        </div>
+    </div>
+
+    <main class="dashboard-grid">
+        <section class="stats-row">
+            <div class="stat-card glass">
+                <h3>Активные сделки</h3>
+                <div class="val blue" id="stat-deals">-</div>
+                <div class="trend up">↑ к прошлой неделе</div>
+            </div>
+            <div class="stat-card glass">
+                <h3>Потенциал</h3>
+                <div class="val green" id="stat-value">-</div>
+                <div class="trend">Общий объём воронки</div>
+            </div>
+            <div class="stat-card glass">
+                <h3>Конверсия</h3>
+                <div class="val purple" id="stat-conv">-</div>
+                <div class="trend">Из лида в оплату</div>
+            </div>
+            <div class="stat-card glass">
+                <h3>Клиентов в базе</h3>
+                <div class="val orange" id="stat-clients">-</div>
+                <div class="trend">Всего контактов</div>
+            </div>
+        </section>
+
+        <section class="charts-row">
+            <div class="chart-box glass">
+                <h3>Распределение по этапам</h3>
+                <canvas id="stagesChart"></canvas>
+            </div>
+            <div class="chart-box glass">
+                <h3>Динамика сделок (7 дней)</h3>
+                <canvas id="trendChart"></canvas>
+            </div>
+        </section>
+
+        <section class="recent-box glass">
+            <h3>🕒 Последние действия в CRM</h3>
+            <ul id="activity-list" class="feed-list"></ul>
+        </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>

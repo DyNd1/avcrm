@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Отчёты — AVcrm</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/reports.css') }}">
+    <style>
+        /* 🔹 Фикс высоты для графиков */
+        .card canvas { 
+            width: 100% !important; 
+            height: 280px !important; 
+            max-height: 280px;
+        }
+        @media (max-width: 768px) {
+            .card canvas { height: 220px !important; }
+            .grid { grid-template-columns: 1fr !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <a href="{{ url_for('dashboard') }}">← Назад</a>
+        <h1>📊 Аналитика и Отчёты</h1>
+        <div class="controls">
+            <span class="role-badge {% if user.role == 'admin' %}admin{% else %}manager{% endif %}">{{ user.role.upper() }}</span>
+            <input type="date" id="date-start">
+            <input type="date" id="date-end">
+            <button id="apply-filter" class="btn">Применить</button>
+        </div>
+    </div>
+
+    <div class="export-bar">
+        <button class="btn secondary" onclick="exportFile('clients')">📥 Клиенты</button>
+        <button class="btn secondary" onclick="exportFile('deals')">📥 Сделки</button>
+        <button class="btn secondary" onclick="exportFile('tasks')">📥 Задачи</button>
+    </div>
+
+    <div class="grid">
+        <div class="card glass">
+            <h3>💰 Воронка продаж</h3>
+            <canvas id="dealsChart"></canvas>
+        </div>
+        <div class="card glass">
+            <h3>✅ Статус задач</h3>
+            <canvas id="tasksChart"></canvas>
+        </div>
+        {% if user.role == 'admin' %}
+        <div class="card glass full-width">
+            <h3>👥 Эффективность менеджеров</h3>
+            <table id="perf-table">
+                <thead><tr><th>Сотрудник</th><th>Выполнено задач</th><th>В работе</th><th>Выручка (₽)</th></tr></thead>
+                <tbody id="perf-tbody"><tr><td colspan="4">Загрузка...</td></tr></tbody>
+            </table>
+        </div>
+        {% endif %}
+    </div>
+
+    <script>
+        window.USER_ROLE = "{{ user.role }}";
+        window.USER_ID = {{ user.id }};
+        document.getElementById('date-start').value = new Date(Date.now() - 30*24*60*60*1000).toISOString().split('T')[0];
+        document.getElementById('date-end').value = new Date().toISOString().split('T')[0];
+    </script>
+    <script src="{{ url_for('static', filename='js/reports.js') }}"></script>
+</body>
+</html>

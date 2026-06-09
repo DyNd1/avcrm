@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Воронка сделок — AVcrm</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/deals.css') }}">
+</head>
+<body>
+    <div class="header">
+        <a href="{{ url_for('dashboard') }}">← Назад</a>
+        <h1>💼 Воронка сделок</h1>
+        <div class="controls">
+            <button id="view-toggle" class="btn">📋 Список</button>
+            <button id="add-stage-btn" class="btn secondary">+ Этап</button>
+            <button id="open-modal-btn" class="btn primary">+ Сделка</button>
+        </div>
+    </div>
+
+    <div class="toolbar">
+        <div class="filter-group">
+            <input type="text" id="search-input" placeholder="🔍 Поиск по названию или контакту...">
+            <input type="date" id="date-from" title="Дата создания от">
+            <input type="date" id="date-to" title="Дата создания до">
+            <button id="reset-filters" class="btn secondary">✖ Сброс</button>
+        </div>
+    </div>
+
+    <div id="summary-dashboard" class="summary-dashboard"></div>
+    <div id="loading" class="loading">Загрузка данных...</div>
+
+    <div id="deal-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h2 id="modal-title">Новая сделка</h2>
+            <form id="deal-form">
+                <input type="hidden" id="deal-id">
+                <label>Название * <input type="text" id="deal-title" required></label>
+                <label>Сумма (₽) <input type="number" id="deal-value" step="0.01"></label>
+                
+                <!-- ✅ ВЫБОР КЛИЕНТА ИЗ БАЗЫ -->
+                <label>Клиент * 
+                    <select id="deal-client" required>
+                        <option value="">-- Выберите клиента --</option>
+                        {% for c in clients_list %}
+                        <option value="{{ c.email }}" data-name="{{ c.name }}" data-company="{{ c.company or '' }}">
+                            {{ c.name }} {% if c.company %}({{ c.company }}){% endif %} — {{ c.email }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </label>
+                
+                <label>Ответственный менеджер * 
+                    <select id="deal-manager" required>
+                        {% for m in managers %}
+                        {% set fname = m.first_name or '' %}
+                        {% set lname = m.last_name or '' %}
+                        {% set display_name = (fname ~ ' ' ~ lname) | trim %}
+                        <option value="{{ m.id }}">{{ display_name or m.email }} {% if m.id == user_id %}(Вы){% endif %}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <label>Этап <select id="deal-stage"></select></label>
+                <div class="modal-actions">
+                    <button type="submit" class="btn primary">Сохранить</button>
+                    <button type="button" class="btn" id="delete-deal-btn" style="background:#ef4444;color:#fff;display:none;">Удалить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="kanban-view" class="view active">
+        <div id="kanban-board" class="kanban-board"></div>
+    </div>
+
+    <div id="list-view" class="view">
+        <table id="deals-table">
+            <thead><tr><th>Название</th><th>Сумма</th><th>Клиент</th><th>Менеджер</th><th>Этап</th><th>Создано</th><th>Действия</th></tr></thead>
+            <tbody id="deals-tbody"></tbody>
+        </table>
+    </div>
+
+    <script>
+        window.CURRENT_USER_ID = {{ user_id }};
+    </script>
+    <script src="{{ url_for('static', filename='js/deals.js') }}"></script>
+</body>
+</html>

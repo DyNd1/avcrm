@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Задачи — AVcrm</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/tasks.css') }}">
+</head>
+<body>
+    <div class="header">
+        <a href="{{ url_for('dashboard') }}">← Назад</a>
+        <h1>📅 Календарь задач</h1>
+        <div class="controls">
+            <select id="filter-assignee">
+                <option value="">Все сотрудники</option>
+                {% for u in assignees %}
+                <option value="{{ u.id }}">{{ u.first_name }} {{ u.last_name }} {% if u.is_me %}(Вы){% endif %}</option>
+                {% endfor %}
+            </select>
+            <select id="filter-status">
+                <option value="">Все статусы</option>
+                <option value="new">Новые</option>
+                <option value="in_progress">В работе</option>
+                <option value="done">Выполнено</option>
+                <option value="overdue">Просрочено</option>
+            </select>
+            <button id="add-task-btn" class="btn primary">+ Задача</button>
+        </div>
+    </div>
+
+    <div class="calendar-nav">
+        <button id="prev-month">←</button>
+        <h2 id="current-month-year"></h2>
+        <button id="next-month">→</button>
+    </div>
+
+    <div class="calendar-grid" id="calendar-grid">
+        <div class="weekday">Пн</div><div class="weekday">Вт</div><div class="weekday">Ср</div>
+        <div class="weekday">Чт</div><div class="weekday">Пт</div><div class="weekday">Сб</div><div class="weekday">Вс</div>
+    </div>
+
+    <div id="task-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h2 id="modal-title">Новая задача</h2>
+            <form id="task-form">
+                <input type="hidden" id="task-id">
+                <label>Название * <input type="text" id="task-title" required></label>
+                <label>Описание <textarea id="task-desc" rows="3"></textarea></label>
+                <label>Срок * <input type="date" id="task-due" required></label>
+                <label>Исполнитель * <select id="task-assignee">
+                    {% for u in assignees %}
+                    <option value="{{ u.id }}">{{ u.first_name }} {{ u.last_name }} {% if u.is_me %}(Вы){% endif %}</option>
+                    {% endfor %}
+                </select></label>
+                <label>Статус <select id="task-status">
+                    <option value="new">Новая</option>
+                    <option value="in_progress">В работе</option>
+                    <option value="done">Выполнено</option>
+                </select></label>
+                <div class="modal-actions">
+                    <button type="submit" class="btn primary">Сохранить</button>
+                    <button type="button" class="btn danger" id="delete-task-btn" style="display:none;">🗑️ Удалить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        window.USER_ID = {{ user_id | default(0) }};
+    </script>
+    <script src="{{ url_for('static', filename='js/tasks.js') }}"></script>
+</body>
+</html>

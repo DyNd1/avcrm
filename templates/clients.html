@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Клиенты — AVcrm</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/clients.css') }}">
+</head>
+<body>
+    <div class="glass-header">
+        <a href="{{ url_for('dashboard') }}">← Назад</a>
+        <h1>👥 База клиентов</h1>
+        <div class="actions">
+            <button id="search-btn" class="icon-btn">🔍</button>
+            <a href="/clients/export" class="btn secondary">📥 Экспорт CSV</a>
+            <button id="add-client-btn" class="btn primary">+ Клиент</button>
+        </div>
+    </div>
+
+    <div id="search-panel" class="search-panel">
+        <input type="text" id="search-input" placeholder="Поиск по имени, компании, email, телефону...">
+        <!-- ✅ Живой поиск по тегам (ввод пользователя) -->
+        <input type="text" id="tag-input" placeholder="Введите тег..." list="tag-suggestions">
+        <datalist id="tag-suggestions">
+            {% for tag in all_tags %}
+            <option value="{{ tag }}">
+            {% endfor %}
+        </datalist>
+        <!-- ✅ Выбор менеджера -->
+<select id="manager-filter">
+    <option value="">Все менеджеры</option>
+    {% for m in managers %}
+    {% set fname = m.first_name or '' %}
+    {% set lname = m.last_name or '' %}
+    {% set display_name = (fname ~ ' ' ~ lname) | trim %}
+    <option value="{{ m.id }}">{{ display_name or m.email }} {% if m.id == user_id %}(Вы){% endif %}</option>
+    {% endfor %}
+</select>
+        <button id="clear-filters" class="btn small">✖ Сброс</button>
+    </div>
+
+    <div class="container">
+        <table id="clients-table">
+            <thead>
+                <tr>
+                    <th>Имя / Компания</th>
+                    <th>Контакты</th>
+                    <th>Источник</th>
+                    <th>Теги</th>
+                    <th>Менеджер</th>
+                    <th>Сделки</th>
+                    <th>Действия</th>
+                </tr>
+            </thead>
+            <tbody id="clients-tbody">
+                <tr><td colspan="7" class="loading">Загрузка данных...</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div id="client-modal" class="modal">
+        <div class="modal-content glass">
+            <span class="close-modal">&times;</span>
+            <h2 id="modal-title">Новый клиент</h2>
+            <form id="client-form">
+                <input type="hidden" id="client-id">
+                <div class="grid-2">
+                    <label>Имя * <input type="text" id="c-name" required></label>
+                    <label>Компания <input type="text" id="c-company"></label>
+                    <label>Email <input type="email" id="c-email"></label>
+                    <label>Телефон <input type="tel" id="c-phone"></label>
+                    <label>Источник 
+                        <select id="c-source">
+                            <option value="Сайт">Сайт</option>
+                            <option value="Холодный звонок">Холодный звонок</option>
+                            <option value="Рекомендация">Рекомендация</option>
+                            <option value="Реклама">Реклама</option>
+                        </select>
+                    </label>
+                    <!-- ✅ Выбор менеджера в модалке -->
+<label>Ответственный менеджер * 
+    <select id="c-manager" required>
+        {% for m in managers %}
+        {% set fname = m.first_name or '' %}
+        {% set lname = m.last_name or '' %}
+        {% set display_name = (fname ~ ' ' ~ lname) | trim %}
+        <option value="{{ m.id }}">{{ display_name or m.email }} {% if m.id == user_id %}(Вы){% endif %}</option>
+        {% endfor %}
+    </select>
+</label>
+                </div>
+                <label>Теги (через запятую) <input type="text" id="c-tags" placeholder="VIP, Тёплый" list="tag-suggestions"></label>
+                <div class="modal-actions">
+                    <button type="submit" class="btn primary">Сохранить</button>
+                    <button type="button" class="btn danger" id="delete-client-btn" style="display:none;">🗑️ Удалить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="activity-drawer" class="drawer">
+        <div class="drawer-content">
+            <button class="close-drawer">&times;</button>
+            <h3>📜 Лента активности</h3>
+            <div id="activity-feed"></div>
+        </div>
+    </div>
+
+    <script>
+        window.CURRENT_USER_ID = {{ user_id }};
+        window.ALL_TAGS = {{ all_tags | tojson }};
+    </script>
+    <script src="{{ url_for('static', filename='js/clients.js') }}"></script>
+</body>
+</html>

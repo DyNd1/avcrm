@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Диалоги — AVcrm</title>
+    <style>
+        body { font-family: system-ui, sans-serif; background: #f8fafc; padding: 2rem; margin: 0; min-height: 100vh; }
+        .container { max-width: 700px; margin: 0 auto; background: #fff; border-radius: 16px; padding: 2rem; box-shadow: 0 10px 30px rgba(0,0,0,0.08); }
+        h1 { margin: 0 0 1.5rem; font-size: 1.5rem; color: #1e293b; display: flex; align-items: center; gap: 0.5rem; }
+        .conversation { padding: 1rem; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: background 0.2s; text-decoration: none; color: inherit; border-radius: 8px; margin-bottom: 0.5rem; }
+        .conversation:hover { background: #f8fafc; }
+        .conversation:last-child { border-bottom: none; }
+        .user { font-weight: 600; color: #1e293b; }
+        .preview { color: #64748b; font-size: 0.9rem; margin-top: 0.25rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 300px; }
+        .time { color: #94a3b8; font-size: 0.85rem; white-space: nowrap; }
+        .empty-state { text-align: center; padding: 3rem 1rem; color: #94a3b8; }
+        .start-chat { margin-top: 1.5rem; padding: 1.5rem; background: #f1f5f9; border-radius: 12px; }
+        .start-chat select { width: 100%; padding: 0.8rem; margin-bottom: 0.75rem; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 1rem; background: #fff; }
+        .start-chat button { width: 100%; padding: 0.8rem; background: #2563eb; color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+        .start-chat button:hover { background: #1d4ed8; }
+        .start-chat button:disabled { background: #94a3b8; cursor: not-allowed; }
+        .back-link { display: block; margin-top: 1.5rem; text-align: center; color: #2563eb; text-decoration: none; font-weight: 500; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>💬 Диалоги</h1>
+        
+        {% for conv in conversations %}
+        <a href="{{ url_for('chat.open_chat', target_email=conv.with_user) }}" class="conversation">
+            <div>
+                <div class="user">{{ conv.display_name or conv.with_user }}</div>
+                {% if conv.last_message %}
+                <div class="preview">{{ conv.last_message }}</div>
+                {% endif %}
+            </div>
+            <div class="time">{{ conv.updated_at }}</div>
+        </a>
+        {% else %}
+        <div class="empty-state">Нет активных диалогов. Начните новый ниже 👇</div>
+        {% endfor %}
+
+        <div class="start-chat">
+            <select id="colleague-select">
+                <option value="" disabled selected>Выберите коллегу для чата...</option>
+                <option value="loading">⏳ Загрузка списка...</option>
+            </select>
+            <button id="start-chat-btn" disabled>Начать диалог</button>
+        </div>
+
+        <a href="{{ url_for('dashboard') }}" class="back-link">← Вернуться на главную</a>
+    </div>
+
+    <script>
+        const sel = document.getElementById('colleague-select');
+        const btn = document.getElementById('start-chat-btn');
+
+        // Загрузка коллег с бэкенда
+        fetch('/chat/api/colleagues')
+            .then(r => r.json())
+            .then(list => {
+                sel.innerHTML = '<option value="" disabled selected>Выберите коллегу...</option>';
+                if (list.length === 0) {
+                    sel.innerHTML += '<option value="none" disabled>Нет доступных коллег</option>';
+                } else {
+                    list.forEach(c => {
+                        const opt = document.createElement('option');
+                        opt.value = c.email;
+                        opt.textContent = `${c.name} ${c.phone ? '('+c.phone+')' : ''}`;
+                        sel.appendChild(opt);
+                    });
+                }
+            })
+            .catch(err => {
+                sel.innerHTML = '<option value="none" disabled>Ошибка загрузки</option>';
+                console.error(err);
+            });
+
+        // Активация кнопки при выборе
+        sel.addEventListener('change', () => {
+            btn.disabled = !sel.value || sel.value === 'loading';
+        });
+
+        // Переход в чат
+        btn.addEventListener('click', () => {
+            const email = sel.value;
+            if (email) window.location.href = `/chat/with/${encodeURIComponent(email)}`;
+        });
+    </script>
+</body>
+</html>
